@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Kingi lunastus</title>
+<meta name="claude:search" content="An Estonian party game for Christmas Eve and New Year's Eve where each player performs a small task before getting a present. It draws players fairly, shows verses, songs, riddles, charades and group tasks, and the group can vote whether a performance earned the present, and it ends with a friendly title for everyone. It looks like an illustrated knitwear Christmas poster with a knitted gift sack and falling snow.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  color-scheme:light;
+  --ground:#9d1c27; --ground-deep:#741019; --snow:#fdf9f1; --snow-shade:#dfe6ee;
+  --spruce:#1d4a38; --straw:#f5c752; --ink:#2b1614; --sack:#24604a; --band:#9d1c27; --focus:#f5c752;
+  --display:ui-rounded,"SF Pro Rounded","Trebuchet MS",system-ui,sans-serif;
+  --text:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+:root[data-mode="aasta"]{ --ground:#0f3429; --ground-deep:#072019; --sack:#a9222e; --band:#1d4a38; }
+*{box-sizing:border-box}
+html{height:100%;overflow-x:clip;background:var(--ground)}
+body{
+  min-height:100%; margin:0;
+  color:var(--snow); font:18px/1.45 var(--text); overflow-wrap:anywhere;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='18'%3E%3Cpath d='M2 2l6 8 6-8M2 11l6 8 6-8' fill='none' stroke='%23fff' stroke-opacity='.055' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"),
+    var(--ground);
+}
+#frieze{height:34px;background:var(--snow);border-bottom:4px solid var(--straw);position:relative;z-index:1}
+#frieze svg{display:block;width:100%;height:30px;fill:var(--ground)}
+#app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 16px 48px}
+h1,h2,h3{font-family:var(--display);line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.1rem,10vw,3.2rem);font-weight:800;text-align:center;text-shadow:0 3px 0 var(--ground-deep)}
+h2{font-size:1.6rem;font-weight:800}
+h3{font-size:1.3rem;font-weight:800}
+h1:focus,h2:focus{outline:none}
+h1:focus-visible,h2:focus-visible{outline:3px solid var(--focus);outline-offset:4px;border-radius:8px}
+p{margin:0}
+.lead{text-align:center;font-size:1.2rem;margin-top:6px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.center{text-align:center}
+.card{background:var(--snow);color:var(--ink);border-radius:26px;padding:20px 18px;box-shadow:0 8px 0 var(--ground-deep),0 18px 30px rgba(0,0,0,.28);--focus:#1d4a38}
+.card .stack{gap:12px}
+button,input{font:inherit}
+.btn{
+  min-height:52px;min-width:48px;padding:10px 20px;border:0;border-radius:999px;cursor:pointer;
+  background:var(--straw);color:var(--ink);font:800 1.15rem/1.2 var(--display);box-shadow:0 4px 0 rgba(0,0,0,.28);
+}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+.btn.big{min-height:64px;font-size:1.45rem;width:100%}
+.btn.quiet{background:transparent;color:inherit;border:2px solid currentColor;box-shadow:none;font-size:1.05rem}
+.btn.green{background:var(--spruce);color:var(--snow)}
+.btn:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.row>.btn{flex:1 1 130px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{font:800 1.3rem/1.2 var(--display);padding:0;margin-bottom:8px}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choice{position:relative;flex:1 1 120px;display:flex}
+.choice input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.choice span{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px;padding:6px 12px;border:2px solid var(--spruce);border-radius:16px;font-weight:800}
+.choice input:checked+span{background:var(--spruce);color:var(--snow)}
+.choice input:focus-visible+span{outline:3px solid var(--focus);outline-offset:3px}
+label.field{display:block;font-weight:800}
+input[type=text]{display:block;width:100%;min-height:50px;margin-top:4px;padding:8px 14px;font-size:max(16px,1.05rem);border:2px solid var(--spruce);border-radius:14px;background:#fff;color:var(--ink)}
+ul{list-style:none;margin:0;padding:0}
+.players li{padding:10px 0;border-bottom:2px dashed var(--snow-shade)}
+.prow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prow .pname{grid-column:1/-1}
+.pname{min-width:0;font-weight:800;font-size:1.15rem}
+.pname small{display:block;font-weight:400;font-size:1rem}
+.prow .btn{min-height:48px;font-size:1rem;padding:8px 14px}
+.error{color:#8c101c;font-weight:800}
+.error:empty{display:none}
+#warn{background:var(--straw);color:var(--ink);font-weight:800;border-radius:16px;padding:12px 16px;margin-bottom:14px}
+.scene{position:relative;width:100%;max-width:430px;margin:0 auto}
+.scene svg{display:block;width:100%;height:auto;overflow:visible}
+.scene.small{max-width:250px}
+.sackbtn{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;border-radius:32px;color:var(--snow)}
+.sackbtn:disabled{cursor:default}
+.sackg{transform-origin:160px 300px}
+.sparkler{display:none}
+:root[data-mode="aasta"] .sparkler{display:inline}
+.wobble .sackg{animation:wobble 1s ease-in-out}
+@keyframes wobble{0%,100%{transform:rotate(0)}15%{transform:rotate(-7deg) scale(1.02,.97)}35%{transform:rotate(6deg)}55%{transform:rotate(-4deg)}72%{transform:rotate(2deg) scale(.97,1.05)}}
+.pop{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:pop .7s .55s cubic-bezier(.2,1.5,.4,1) both}
+.pop svg{width:42%;max-width:170px}
+.pop .nametag{background:var(--snow);color:var(--ink);font:800 2rem/1.1 var(--display);padding:10px 22px;border-radius:20px;max-width:100%;text-align:center;margin-top:-8px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+@keyframes pop{from{opacity:0;transform:translateY(130px) scale(.2) rotate(-25deg)}to{opacity:1;transform:none}}
+.tag{position:relative;margin-top:34px;padding-top:42px}
+.tag::before{content:"";position:absolute;top:13px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--ground);box-shadow:0 0 0 5px var(--straw)}
+.string{position:absolute;left:50%;top:-30px;width:60px;height:54px;margin-left:-30px;pointer-events:none}
+.kind{color:var(--spruce);font:800 1.1rem var(--display)}
+.task{white-space:pre-line;font-size:1.35rem;line-height:1.5}
+.hint{background:#fdeeb9;border-radius:14px;padding:10px 14px;font-weight:600}
+.answer{font:800 1.45rem/1.3 var(--display);background:#e7efe9;border-radius:16px;padding:14px}
+.answer[hidden]{display:none}
+.clock{font:800 3.4rem/1 var(--display);font-variant-numeric:tabular-nums;text-align:center}
+.clock.done{font-size:2rem;color:#8c101c}
+.scores{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.scores li{background:var(--ground-deep);border-radius:999px;padding:6px 14px;max-width:100%}
+.summary li{padding:14px 0;border-bottom:2px dashed var(--snow-shade)}
+.summary .title{color:#8c101c;font:800 1.25rem/1.2 var(--display)}
+.wish{font:800 2rem/1.15 var(--display);text-align:center;color:var(--straw)}
+.burst{position:absolute;left:50%;top:42%;pointer-events:none}
+.burst i{position:absolute;width:22px;height:22px;margin:-11px;background:var(--straw);clip-path:polygon(50% 0,62% 34%,98% 35%,69% 56%,79% 91%,50% 70%,21% 91%,31% 56%,2% 35%,38% 34%);animation:burst 1.3s ease-out both}
+.burst i:nth-child(3n){background:var(--snow)}
+.burst i:nth-child(3n+1){background:#7fc4a0}
+@keyframes burst{0%{opacity:0;transform:scale(.2)}12%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(260deg) scale(1.2)}}
+#sky{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#sky i{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:fall linear infinite}
+@keyframes fall{from{transform:translate(0,0)}50%{transform:translate(18px,55vh)}to{transform:translate(-8px,110vh)}}
+#sky svg{position:absolute;display:none;stroke:var(--straw);stroke-width:2.5;stroke-linecap:round;fill:none;opacity:.55;animation:boom 3.6s ease-out infinite}
+:root[data-mode="aasta"] #sky svg{display:block}
+@keyframes boom{0%{transform:scale(.15);opacity:0}15%{opacity:.8}70%,100%{transform:scale(1.1);opacity:0}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.votes{display:flex;flex-wrap:wrap;gap:14px}
+.votes .btn{flex:1 1 170px;min-height:68px;font-size:1.25rem;white-space:nowrap}
+.scene.sinking{padding-top:80px}
+.sink{position:absolute;left:0;right:0;top:0;height:112px;overflow:hidden;display:flex;justify-content:center;align-items:flex-end}
+.scene .sink svg{width:40%;transform:translateY(42%);animation:sink 1.3s .5s ease-in both}
+@keyframes sink{from{transform:translateY(-12%)}}
+@media (min-width:700px){ body{font-size:19px} #app{max-width:640px;padding-top:28px} .card{padding:28px 32px} .tag{padding-top:46px} .task{font-size:1.55rem} }
+@media (max-width:359px){ .card{padding-left:12px;padding-right:12px} .choice span{padding:6px 2px;font-size:1rem} }
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none!important;transition:none!important} .burst{display:none} }
+</style>
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<div id="frieze" aria-hidden="true"></div>
+<main id="app"></main>
+<p id="live" class="sr" aria-live="assertive"></p>
+<script>
+{
+const CONTENT = {
+  kinds: {
+    varss: "Salm",
+    laul: "Laul",
+    pantomiim: "Pantomiim",
+    moistatus: "Mõistatus",
+    sonad: "Head sõnad",
+    liikumine: "Liikumine",
+    koos: "Kõik koos"
+  },
+  // varss: juhis, tühi rida, neli värsirida. pantomiim: answer on salajane ülesanne. timer on sekundites.
+  tasks: [
+    // SALMID
+    { id: "v01", kind: "varss", who: "koik", mode: "joul", title: "Kes käis köögis?", text: "Loe salm ette nagu detektiiv, kes on kohe süüdlase tabamas.\n\nKöögist kostis vaikne krõps,\nsiis üks hästi vali klõps.\nPiparkoogipurk on tühi –\nkass, nüüd vurrud puhtaks pühi!" },
+    { id: "v02", kind: "varss", who: "suur", mode: "joul", title: "Okkad", text: "Loe salm ette ohates nagu väga väsinud koristaja.\n\nKuusk on toas ja tuled peal,\nokkaid siin ja okkaid seal.\nKutsun appi harja, luua –\nkakaod võiks keegi tuua." },
+    { id: "v03", kind: "varss", who: "laps", mode: "joul", title: "Päkapikk sussis", text: "Loe salm ette peene päkapikuhäälega.\n\nPäkapikk kord sussi kukkus,\nlebas sees ja vaikselt tukkus.\nHommikul ta hüüdis: „Tere!\nKas sa oled minu pere?“" },
+    { id: "v04", kind: "varss", who: "suur", mode: "joul", title: "Nõudepesu", text: "Loe salm ette nii pidulikult, nagu peaksid tähtsat peokõnet.\n\nPraad on ahjus, kapsas keeb,\nkeegi köögis nalja teeb.\nKui on vaja nõusid pesta,\nvõib küll vaikus kaua kesta." },
+    { id: "v05", kind: "varss", who: "koik", mode: "molemad", title: "Lumememm ukse taga", text: "Loe salm ette hambaid plagistades, nagu oleks sul väga külm.\n\nLumememm jäi ukse taha,\ntuppa tulla ta ei taha.\n„Astu ligi!“ hüüan mina.\nTema: „Siis ju kukub nina!“" },
+    { id: "v06", kind: "varss", who: "koik", mode: "aasta", title: "Enne kella kahtteist", text: "Loe salm ette nagu spordikommentaator lõpusirgel.\n\nEnne kui kell kaksteist lööb,\nkeegi salatit veel sööb.\nJuba ootab aasta uus,\npiparkook tal endal suus." },
+    { id: "v07", kind: "varss", who: "koik", mode: "aasta", title: "Vana aasta läheb", text: "Loe esimesed kaks rida sosinal ja viimased kaks nii rõõmsalt, kui oskad.\n\nVana aasta võtab salli,\nkõigile ta teeb veel kalli.\nUus on juba ukse taga –\ntäna öösel ma ei maga!" },
+    { id: "v08", kind: "varss", who: "suur", mode: "aasta", title: "Uusaastalubadus", text: "Loe salm ette, käsi südamel, nagu annaksid tähtsat vannet.\n\nLuban sokid paari seada,\nkõigi sünnipäevi teada.\nKui ei suuda, pole hullu –\nluban sama, mis ka mullu." },
+    { id: "v09", kind: "varss", who: "laps", mode: "aasta", title: "Mina ei maga!", text: "Loe salm ette nii, et jääd iga reaga aina unisemaks.\n\nMa ei maga, ma ei maga,\nuni on mul ukse taga.\nAinult korraks silmad sulen …\nkohe-kohe ärkan, tulen!" },
+    { id: "v10", kind: "varss", who: "koik", mode: "molemad", title: "Kassi kingikarp", text: "Loe salm ette nurrudes nagu väga endaga rahul kass.\n\nKingikarp on kassi maja,\nmuud tal polegi siin vaja.\nNurrub, saba ümber nina:\n„Parim kink siin olen mina!“" },
+    { id: "v11", kind: "varss", who: "koik", mode: "molemad", title: "Kadunud sokk", text: "Loe salm ette nii kurvalt, nagu oleks see maailma kõige nukram lugu.\n\nSokk läks kaduma mul eile,\nütlen seda ausalt teile.\nTeine sokk nüüd üksi käib,\nnatuke ta nukker näib." },
+    { id: "v12", kind: "varss", who: "suur", mode: "molemad", title: "Kus on prillid?", text: "Loe salm ette nagu põneva krimifilmi jutustaja.\n\nKeegi otsib siit ja sealt\nprille laualt, kapi pealt,\nvaatab raamatute reas –\nprillid on tal endal peas!" },
+    { id: "v13", kind: "varss", who: "laps", mode: "molemad", title: "Elevant uisutab", text: "Loe üks rida jämeda elevandihäälega ja järgmine peene hiirehäälega.\n\nElevant läks uisutama,\nhiir läks teda talutama.\nÜks teeb piruette, näe,\nteine annab talle käe." },
+
+    // LAULUD
+    { id: "l01", kind: "laul", who: "laps", mode: "joul", title: "Sinu jõululaul", text: "Laula üks salm jõululaulust, mida sa kõige paremini oskad. Võid kellegi appi kutsuda." },
+    { id: "l02", kind: "laul", who: "suur", mode: "joul", title: "Jõuluooper", text: "Laula mõne tuntud jõululaulu algus nagu ooperilaulja suurel laval. Lõpuks tee sügav kummardus." },
+    { id: "l03", kind: "laul", who: "koik", mode: "joul", title: "Mis laul see on?", text: "Ümise mõnda jõululaulu ilma sõnadeta. Teised arvavad, mis laul see on." },
+    { id: "l04", kind: "laul", who: "laps", mode: "molemad", title: "Kassikontsert", text: "Vali üks lastelaul ja laula see kassi keeles: iga sõna asemel ütle „mjäu“. Kas teised tunnevad laulu ära?" },
+    { id: "l05", kind: "laul", who: "koik", mode: "molemad", title: "Armas laul", text: "Laula või ümise jupike laulust, mis teeb sul alati tuju heaks. Teised võivad kaasa lüüa." },
+    { id: "l06", kind: "laul", who: "koik", mode: "aasta", title: "Peolaul", text: "Laula mõne rõõmsa peolaulu refrään. Teised plaksutavad takti." },
+    { id: "l07", kind: "laul", who: "suur", mode: "aasta", title: "Aasta laul", text: "Milline laul jääb sulle sellest aastast meelde? Laula või ümise sellest üks jupp ja ütle, miks just see." },
+    { id: "l08", kind: "laul", who: "suur", mode: "molemad", title: "Unelaul kingile", text: "Võta mõni kink või padi sülle ja laula sellele tasakesi üks unelaul." },
+    { id: "l09", kind: "laul", who: "laps", mode: "aasta", title: "Kiirlaul", text: "Laula ühe lustaka lastelaulu algust kolm korda: aeglaselt, tavaliselt ja nii kiiresti, kui jõuad." },
+
+    // PANTOMIIMID (answer = salajane ülesanne)
+    { id: "p01", kind: "pantomiim", who: "laps", mode: "joul", title: "Kes seal hiilib?", text: "Mängi ilma sõnadeta, teised arvavad.", answer: "Päkapikk, kes poeb salaja sussi juurde ja jääb peaaegu vahele", timer: 60 },
+    { id: "p02", kind: "pantomiim", who: "koik", mode: "joul", title: "Suur vedamine", text: "Mängi ilma sõnadeta, teised arvavad.", answer: "Suure kuuse toomine läbi kitsa ukse", timer: 60 },
+    { id: "p03", kind: "pantomiim", who: "suur", mode: "joul", title: "Kleepuv lugu", text: "Mängi ilma sõnadeta, teised arvavad.", answer: "Kingi pakkimine, kui teip jääb sõrmede külge kinni", timer: 60 },
+    { id: "p04", kind: "pantomiim", who: "laps", mode: "molemad", title: "Libe lugu", text: "Mängi ilma sõnadeta, teised arvavad.", answer: "Pingviin libedal jääl", timer: 60 },
+    { id: "p05", kind: "pantomiim", who: "koik", mode: "molemad", title: "Talvine ehitustöö", text: "Mängi ilma sõnadeta, teised arvavad.", answer: "Lumememme ehitamine", timer: 60 },
+    { id: "p06", kind: "pantomiim", who: "suur", mode: "molemad", title: "Külm hommik", text: "Mängi ilma sõnadeta, teised arvavad.", answer: "Autoakna jääst puhtaks kraapimine, kui on juba kiire", timer: 60 },
+    { id: "p07", kind: "pantomiim", who: "koik", mode: "molemad", title: "Väike kütt", text: "Mängi ilma sõnadeta, teised arvavad.", answer: "Kass, kes jahib kingipaela", timer: 60 },
+    { id: "p08", kind: "pantomiim", who: "koik", mode: "aasta", title: "Taevas ja maa", text: "Mängi ilma sõnadeta, teised arvavad.", answer: "Ilutulestik: süütamine, lend ja suur särin", timer: 60 },
+    { id: "p09", kind: "pantomiim", who: "laps", mode: "aasta", title: "Raske ülesanne", text: "Mängi ilma sõnadeta, teised arvavad.", answer: "Keegi, kes püüab südaööni ärkvel püsida", timer: 60 },
+    { id: "p10", kind: "pantomiim", who: "suur", mode: "aasta", title: "Uue aasta algus", text: "Mängi ilma sõnadeta, teised arvavad.", answer: "Väga unine inimene keedab uue aasta esimest kohvi", timer: 60 },
+    { id: "p11", kind: "pantomiim", who: "laps", mode: "molemad", title: "Tere hommikust!", text: "Mängi ilma sõnadeta, teised arvavad.", answer: "Karu, kes ärkab talveunest ja otsib süüa", timer: 60 },
+    { id: "p12", kind: "pantomiim", who: "koik", mode: "joul", title: "Köögis käib töö", text: "Mängi ilma sõnadeta, teised arvavad.", answer: "Piparkookide küpsetamine: rullimine, vormimine ja kuum ahjuplaat", timer: 60 },
+    { id: "p13", kind: "pantomiim", who: "suur", mode: "molemad", title: "Üks kruvi jäi üle", text: "Mängi ilma sõnadeta, teised arvavad.", answer: "Riiuli kokkupanek ilma juhendita", timer: 60 },
+
+    // MÕISTATUSED
+    { id: "m01", kind: "moistatus", who: "koik", mode: "molemad", title: "Aina lühem", text: "Mida kauem ma töötan, seda lühemaks jään. Pisarad veerevad, aga kurb ma ei ole. Kes ma olen?", answer: "Küünal" },
+    { id: "m02", kind: "moistatus", who: "laps", mode: "molemad", title: "Külma sõber", text: "Külma ma armastan, sooja ma kardan. Nina on mul aiamaalt pärit. Kes ma olen?", answer: "Lumememm" },
+    { id: "m03", kind: "moistatus", who: "koik", mode: "molemad", title: "Viis venda", text: "Neli venda magab ühes toas, viies omaette kambris. Mida külmem ilm, seda kindlamini on kõik kodus. Mis see on?", answer: "Labakinnas" },
+    { id: "m04", kind: "moistatus", who: "koik", mode: "molemad", title: "Pea alaspidi", text: "Kasvab pea alaspidi. Pakasega on vait, päikese käes hakkab nutma. Mis see on?", answer: "Jääpurikas" },
+    { id: "m05", kind: "moistatus", who: "laps", mode: "molemad", title: "Väsimatu käija", text: "Käib ööd ja päevad, aga toast välja ei jõua. Mis see on?", answer: "Kell" },
+    { id: "m06", kind: "moistatus", who: "laps", mode: "joul", title: "Metsast tuppa", text: "Metsas oli roheline, toas on kirju. Okkad on, aga siil ei ole. Mis see on?", answer: "Jõulukuusk" },
+    { id: "m07", kind: "moistatus", who: "koik", mode: "aasta", title: "Paksust õhukeseks", text: "Jaanuaris olen paks, detsembris õhuke. Iga päev kaotan ühe lehe, aga puu ma ei ole. Mis ma olen?", answer: "Rebitav seinakalender" },
+    { id: "m08", kind: "moistatus", who: "koik", mode: "aasta", title: "Kaksteist venda", text: "Kaksteist venda käib üksteise järel, aga kokku ei saa nad kunagi. Üks on teistest lühem. Kes nad on?", answer: "Kuud (kõige lühem on veebruar)" },
+    { id: "m09", kind: "moistatus", who: "laps", mode: "aasta", title: "Öine õis", text: "Õitseb taevas, mitte aias. Närtsib enne, kui jõuad noppida. Mis see on?", answer: "Ilutulestik" },
+    { id: "m10", kind: "moistatus", who: "suur", mode: "molemad", title: "Kes vastab?", text: "Vastab igas keeles, aga ise juttu ei alusta. Mis see on?", answer: "Kaja" },
+    { id: "m11", kind: "moistatus", who: "suur", mode: "aasta", title: "Anna ja pea", text: "Seda saab anda, pidada ja murda, aga käega katsuda ei saa. Mis see on?", answer: "Lubadus (sobib ka „sõna“)" },
+    { id: "m12", kind: "moistatus", who: "koik", mode: "molemad", title: "Sinu oma", text: "See on sinu oma, aga teised kasutavad seda rohkem kui sina ise. Mis see on?", answer: "Sinu nimi" },
+    { id: "m13", kind: "moistatus", who: "suur", mode: "molemad", title: "Raske hoida", text: "Üksi on seda kerge hoida, kahekesi raskem, terve seltskonnaga võimatu. Mis see on?", answer: "Saladus" },
+    { id: "m14", kind: "moistatus", who: "laps", mode: "joul", title: "Ahjust tulnud", text: "Ahjus käisin, põlema ei läinud. Vahel olen süda, aga ei tuksu. Vahel olen põder, aga ei jookse. Mis ma olen?", answer: "Piparkook" },
+    { id: "m15", kind: "moistatus", who: "laps", mode: "molemad", title: "Suur tekk", text: "Katab põllud, katab teed, aga ühtegi niiti selles tekis ei ole. Mis see on?", answer: "Lumi" },
+    { id: "m16", kind: "moistatus", who: "suur", mode: "molemad", title: "Vana tuttav", text: "Vana mõistatus: hommikul käib nelja, lõuna ajal kahe, õhtul kolme jalaga. Kes see on?", answer: "Inimene (laps käpuli, täiskasvanu kahel jalal, vanainimene kepiga)" },
+    { id: "m17", kind: "moistatus", who: "koik", mode: "joul", title: "Lipp ja lapp", text: "Rahvamõistatus: lipp lipi peal, lapp lapi peal, ilma nõela pistmata. Mis see on?", answer: "Kapsas" },
+
+    // HEAD SÕNAD
+    { id: "s01", kind: "sonad", who: "koik", mode: "molemad", title: "Parem naaber", text: "Ütle inimesele, kes istub sinust paremal, mis sulle tema juures meeldib." },
+    { id: "s02", kind: "sonad", who: "suur", mode: "molemad", title: "Soe mälestus", text: "Jutusta üks tore või naljakas mälestus kellestki, kes on praegu siin toas." },
+    { id: "s03", kind: "sonad", who: "laps", mode: "molemad", title: "Kes mida oskab?", text: "Vali keegi siit toast ja ütle, mida ta väga hästi oskab." },
+    { id: "s04", kind: "sonad", who: "suur", mode: "joul", title: "Jõulude lõhn", text: "Milline lõhn või maitse toob sulle kohe jõulud meelde? Räägi, kust see mälestus pärit on." },
+    { id: "s05", kind: "sonad", who: "laps", mode: "joul", title: "Võlukink", text: "Kui saaksid kellelegi siin toas kinkida ükskõik mida, siis kellele ja mida sa kingiksid?" },
+    { id: "s06", kind: "sonad", who: "koik", mode: "aasta", title: "Aitäh!", text: "Ütle aitäh kellelegi, kes on sind sel aastal aidanud või rõõmustanud. Ta võib olla siin toas või kaugemal." },
+    { id: "s07", kind: "sonad", who: "suur", mode: "aasta", title: "Väike hea hetk", text: "Räägi ühest väikesest heast hetkest, mida tahad sellest aastast meeles pidada." },
+    { id: "s08", kind: "sonad", who: "laps", mode: "aasta", title: "Nüüd ma oskan", text: "Mida sa sel aastal selgeks said? Räägi või näita ette!" },
+    { id: "s09", kind: "sonad", who: "koik", mode: "molemad", title: "Kolm sõna", text: "Vali keegi siit toast ja kirjelda teda kolme ilusa sõnaga. Teised arvavad, kellest jutt käib." },
+    { id: "s10", kind: "sonad", who: "koik", mode: "joul", title: "Pühadesoov", text: "Soovi inimesele, kes istub sinust vasakul, jõuludeks midagi head, mida poest osta ei saa." },
+    { id: "s11", kind: "sonad", who: "koik", mode: "aasta", title: "Uue aasta soov", text: "Soovi inimesele, kes istub sinust vasakul, uueks aastaks midagi head. Mida täpsem soov, seda parem!" },
+    { id: "s12", kind: "sonad", who: "suur", mode: "molemad", title: "Hea õpetaja", text: "Mida oled kelleltki siin toas õppinud? Sobib nii elutarkus kui ka pannkoogiretsept." },
+
+    // LIIKUMINE
+    { id: "f01", kind: "liikumine", who: "koik", mode: "molemad", title: "Toonekurg talvel", text: "Seisa ühel jalal, kuni teised loevad kümneni. Võid toolist kinni hoida või tõsta jala üles istudes.", timer: 10 },
+    { id: "f02", kind: "liikumine", who: "laps", mode: "molemad", title: "Pingviinimarss", text: "Kõnni nagu pingviin toa teise otsa ja tagasi. Kummarda publikule." },
+    { id: "f03", kind: "liikumine", who: "koik", mode: "molemad", title: "Lumepall mütsi", text: "Kortsuta paberist lumepall ja viska see mütsi või kaussi. Sul on kolm katset ja arvesse läheb ka see, mis napilt mööda lendab!" },
+    { id: "f04", kind: "liikumine", who: "laps", mode: "joul", title: "Põhjapõdra traav", text: "Tee kätest sarved ja traavi üks rahulik ring mööda tuba nagu jõuluvana põhjapõder." },
+    { id: "f05", kind: "liikumine", who: "suur", mode: "molemad", title: "Mandariinivedu", text: "Kanna mandariini supilusikaga läbi toa ja anna see kellelegi. Kui mandariini pole, sobib ka sokipall." },
+    { id: "f06", kind: "liikumine", who: "laps", mode: "aasta", title: "Raketi start", text: "Kükita maha, loe viiest nullini ja hüppa üles nagu rakett. Tee heli ka juurde!" },
+    { id: "f07", kind: "liikumine", who: "koik", mode: "aasta", title: "Tants ilma muusikata", text: "Tantsi kakskümmend sekundit oma peas kõlava loo järgi. Võid seda teha ka istudes. Teised arvavad, mis lugu see on.", timer: 20 },
+    { id: "f08", kind: "liikumine", who: "suur", mode: "joul", title: "Salvrätikuusk", text: "Voldi või rulli salvrätist ühe minutiga kuusk. Kõik teised peavad seda siiralt kiitma.", timer: 60 },
+    { id: "f09", kind: "liikumine", who: "koik", mode: "molemad", title: "Kaks kätt, kaks tööd", text: "Patsuta ühe käega pead ja tee samal ajal teisega kõhu peal ringe. Siis vaheta käed!" },
+    { id: "f10", kind: "liikumine", who: "laps", mode: "molemad", title: "Jääkuju", text: "Tardu paigale nagu jääkuju. Teised püüavad sind puudutamata naerma ajada. Naerda tohib, aga siis sulad üles!", timer: 20 },
+    { id: "f11", kind: "liikumine", who: "suur", mode: "aasta", title: "Küünarnukikiri", text: "Kirjuta küünarnukiga õhku uus aastaarv. Teised loevad numbrid ükshaaval valjusti ette." },
+    { id: "f12", kind: "liikumine", who: "koik", mode: "joul", title: "Ühe käega pakkija", text: "Paki mõni pehme asi salli sisse, kasutades ainult üht kätt. Teine käsi puhkab selja taga.", timer: 60 },
+
+    // KÕIK KOOS
+    { id: "k01", kind: "koos", who: "koik", mode: "molemad", title: "Lumetorm toas", text: "Sina juhid lumetormi. Alguses hõõruvad kõik peopesi, siis nipsutavad sõrmi, siis trummeldavad põlvedel. Lõpuks tõsta käsi: täielik vaikus." },
+    { id: "k02", kind: "koos", who: "koik", mode: "molemad", title: "Laine", text: "Pane laine liikuma: sina tõstad käed esimesena, teised järgemööda sinu järel. Kolm ringi, iga ring kiiremini!" },
+    { id: "k03", kind: "koos", who: "koik", mode: "joul", title: "Ühislaul", text: "Vali jõululaul, mida kõik oskavad, ja alusta. Teised tulevad kohe kaasa." },
+    { id: "k04", kind: "koos", who: "koik", mode: "molemad", title: "Lause kaupa lugu", text: "Alusta lugu: „Ühel külmal talveõhtul koputas keegi uksele …“ Igaüks lisab ühe lause ja sina mõtled välja lõpu." },
+    { id: "k05", kind: "koos", who: "koik", mode: "aasta", title: "Suur loendus", text: "Juhata proovi südaööks: loendage kõik koos kümnest nullini. Alustage sosinal ja lõpetage hõiskega!" },
+    { id: "k06", kind: "koos", who: "koik", mode: "aasta", title: "Aasta ühe sõnaga", text: "Igaüks ütleb ühe sõna, mis tal selle aastaga meenub. Sina alustad ja teed lõpuks kõigist sõnadest ühe lause." },
+    { id: "k07", kind: "koos", who: "laps", mode: "joul", title: "Kellukeste orkester", text: "Sina oled dirigent! Anna igaühele oma kellahelin: tilin, tolin, kõll või põmm. Kellele osutad, see heliseb." },
+    { id: "k08", kind: "koos", who: "laps", mode: "molemad", title: "Tee järele!", text: "Mõtle välja kolm naljakat liigutust. Kõik teised peavad need järele tegema." },
+    { id: "k09", kind: "koos", who: "suur", mode: "molemad", title: "Kaks tõtt ja üks luiskelugu", text: "Räägi enda kohta kolm asja: kaks on tõsi ja üks on välja mõeldud. Teised arvavad, milline neist on luiskelugu." },
+    { id: "k10", kind: "koos", who: "koik", mode: "molemad", title: "Perepilt", text: "Sina oled fotograaf. Sea kõik pildi jaoks ritta ja hüüa kolm korda: „Pidulik nägu!“, „Üllatunud nägu!“ ja „Lumememme nägu!“" },
+    { id: "k11", kind: "koos", who: "suur", mode: "joul", title: "Pühadeuudised", text: "Loe uudistediktori häälega ette kolm värsket uudist sellest toast. Vali keegi reporteriks, kes annab sündmuskohalt ülevaate." }
+  ],
+  titles: [
+    { title: "Õhtu säraküünal", text: "Sinu ümber läks kohe valgemaks." },
+    { title: "Piparkoogimeister", text: "Paras ports vürtsi ja palju soojust." },
+    { title: "Naerupahvakute hoidja", text: "Sinuga koos oli kerge naerda." },
+    { title: "Päkapikkude aukülaline", text: "Päkapikud küsisid juba su aadressi." },
+    { title: "Kuldse südamega esineja", text: "Publik soovib lisalugu." },
+    { title: "Lumehelveste dirigent", text: "Sinu käe all langes iga helve õigel ajal." },
+    { title: "Mandariinide suursaadik", text: "Esindasid head tuju väärikalt." },
+    { title: "Vaikse võlu meister", text: "Vahel piisab ühest naeratusest." },
+    { title: "Põhjapõtrade lemmik", text: "Saani esiistmel on sulle koht hoitud." },
+    { title: "Hea tuju ülemhoidja", text: "Tuju püsis kindlates kätes." },
+    { title: "Kingipaelte kunstnik", text: "Sidusid terve seltskonna kokku." },
+    { title: "Talveöö täht", text: "Sinu järgi leiab igaüks tee koju." },
+    { title: "Sooja soki rüütel", text: "Sinu lähedal ei hakka kellelgi külm." },
+    { title: "Kakao peamaitsja", text: "Teadsid täpselt, mis õhtule magusust annab." },
+    { title: "Julge hüppe meister", text: "Võtsid ülesande vastu ja tegid ära." },
+    { title: "Heade sõnade varahoidja", text: "Sinu sõnad jäävad kauaks meelde." },
+    { title: "Lumememme parim sõber", text: "Sinuga sulaks igaüks." },
+    { title: "Aisakella hääl", text: "Sind oli rõõm kuulda." }
+  ]
+};
+
+/* Everything above the `typeof document` check runs without a DOM, so test.mjs can load it in Node. */
+const KEY = "kingi-lunastus";
+const MAX_PLAYERS = 16;
+const ERR = {
+  empty: "Kirjuta nimi.",
+  duplicate: "See nimi on juba kirjas. Lisa näiteks perenime algustäht.",
+  full: "Mängijaid saab olla kuni 16.",
+  few: "Mängu jaoks on vaja vähemalt kaht mängijat."
+};
+const TASKS = new Map(CONTENT.tasks.map(t => [t.id, t]));
+
+const freshState = () => ({ v: 1, screen: "start", mode: "joul", players: [], round: [], lastId: null, usedTasks: [], turn: null, undo: null, titles: {}, voteKids: false });
+const clone = o => JSON.parse(JSON.stringify(o));
+const pick = (list, rnd) => list[Math.floor(rnd() * list.length)];
+const activePlayers = s => s.players.filter(p => p.active);
+const findPlayer = (s, id) => s.players.find(p => p.id === id);
+const sameName = (a, b) => a.trim().toLocaleLowerCase("et") === b.trim().toLocaleLowerCase("et");
+
+function nameError(s, name, exceptId) {
+  if (!name) return ERR.empty;
+  if (activePlayers(s).some(p => p.id !== exceptId && sameName(p.name, name))) return ERR.duplicate;
+  return null;
+}
+
+/* Player functions return an error string, or null on success. */
+function addPlayer(s, rawName, type) {
+  const name = String(rawName).trim().slice(0, 20);
+  const error = nameError(s, name);
+  if (error) return error;
+  if (activePlayers(s).length >= MAX_PLAYERS) return ERR.full;
+  const returning = s.players.find(p => !p.active && sameName(p.name, name));
+  if (returning) {
+    Object.assign(returning, { name, type, active: true, retry: false });
+  } else {
+    const next = 1 + Math.max(0, ...s.players.map(p => Number(p.id.slice(1)) || 0));
+    s.players.push({ id: "p" + next, name, type, gifts: 0, active: true, retry: false });
+  }
+  s.undo = null;
+  return null;
+}
+
+function editPlayer(s, id, rawName, type) {
+  const player = findPlayer(s, id);
+  const name = String(rawName).trim().slice(0, 20);
+  const error = nameError(s, name, id);
+  if (error || !player) return error;
+  Object.assign(player, { name, type });
+  s.undo = null;
+  return null;
+}
+
+function removePlayer(s, id) {
+  const player = findPlayer(s, id);
+  if (!player || !player.active) return null;
+  if (s.screen === "start") {
+    s.players = s.players.filter(p => p !== player);
+  } else {
+    if (activePlayers(s).length <= 2) return ERR.few;
+    player.active = false;
+    player.retry = false;
+    if (s.turn && s.turn.playerId === id) {
+      if (["task", "vote", "back"].includes(s.screen)) s.screen = "sack";
+      if (s.screen === "sack") s.turn = null;
+    }
+  }
+  s.undo = null;
+  return null;
+}
+
+function startGame(s) {
+  if (activePlayers(s).length < 2) return ERR.few;
+  s.screen = "sack";
+  return null;
+}
+
+function pool(s, player) {
+  return CONTENT.tasks.filter(t => (t.who === player.type || t.who === "koik") && (t.mode === s.mode || t.mode === "molemad"));
+}
+
+/* Picks a task, marks it used and returns its id. */
+function drawTask(s, player, rnd = Math.random) {
+  const tasks = pool(s, player);
+  const lastId = s.usedTasks[s.usedTasks.length - 1];
+  const last = TASKS.get(lastId);
+  let free = tasks.filter(t => !s.usedTasks.includes(t.id));
+  if (!free.length) {
+    const ids = new Set(tasks.map(t => t.id));
+    // A swapped-out task (the current one) stays used through the reset.
+    s.usedTasks = s.usedTasks.filter(id => !ids.has(id) || (s.turn && id === s.turn.taskId));
+    free = tasks.filter(t => t.id !== lastId && !(s.turn && t.id === s.turn.taskId));
+  }
+  const varied = last ? free.filter(t => t.kind !== last.kind) : free;
+  const task = pick(varied.length ? varied : free, rnd);
+  s.usedTasks.push(task.id);
+  return task.id;
+}
+
+function drawPlayer(s, rnd = Math.random) {
+  const active = activePlayers(s);
+  if (s.screen !== "sack" || active.length < 2) return null;
+  const before = clone({ ...s, undo: null });
+  let candidates = active.filter(p => !s.round.includes(p.id));
+  if (!candidates.length) {
+    s.round = [];
+    candidates = active.filter(p => p.id !== s.lastId);
+  }
+  const player = pick(candidates, rnd);
+  s.undo = before;
+  s.round.push(player.id);
+  s.lastId = player.id;
+  s.turn = null;
+  s.turn = { playerId: player.id, taskId: drawTask(s, player, rnd), swapped: false };
+  s.screen = "task";
+  return player;
+}
+
+function swapTask(s, rnd = Math.random) {
+  if (s.screen !== "task" || !s.turn || s.turn.swapped) return false;
+  s.turn.taskId = drawTask(s, findPlayer(s, s.turn.playerId), rnd);
+  s.turn.swapped = true;
+  return true;
+}
+
+/* The room votes on adults (and on children if chosen), but never on a second chance. */
+const mustVote = (s, player) => !player.retry && (player.type === "suur" || s.voteKids);
+
+function award(s) {
+  const player = findPlayer(s, s.turn.playerId);
+  player.gifts += 1;
+  player.retry = false;
+  s.screen = "win";
+}
+
+/* "Tehtud!": to the vote, or straight to the present. */
+function completeTurn(s) {
+  if (s.screen !== "task" || !s.turn) return false;
+  if (mustVote(s, findPlayer(s, s.turn.playerId))) s.screen = "vote";
+  else award(s);
+  return true;
+}
+
+function voteYes(s) {
+  if (s.screen !== "vote") return false;
+  award(s);
+  return true;
+}
+
+function voteNo(s) {
+  if (s.screen !== "vote") return false;
+  findPlayer(s, s.turn.playerId).retry = true;
+  s.screen = "back";
+  return true;
+}
+
+function nextTurn(s) {
+  s.turn = null;
+  s.screen = "sack";
+}
+
+/* Returns the restored state (the same state if there is nothing to undo). */
+function undoTurn(s) {
+  return s.undo ? { ...clone(s.undo), undo: null } : s;
+}
+
+function shuffle(list, rnd) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+const summaryPlayers = s => s.players.filter(p => p.active || p.gifts > 0);
+
+function endEvening(s, rnd = Math.random) {
+  if (!Object.keys(s.titles).length) {
+    const order = shuffle(CONTENT.titles.map((_, i) => i), rnd);
+    summaryPlayers(s).forEach((p, i) => { s.titles[p.id] = order[i % order.length]; });
+  }
+  s.turn = null;
+  s.undo = null;
+  s.screen = "end";
+}
+
+function newEvening(s) {
+  return { ...freshState(), voteKids: s.voteKids, players: activePlayers(s).map(p => ({ ...p, gifts: 0, retry: false })) };
+}
+
+function isValid(s) {
+  const isObject = o => o !== null && typeof o === "object" && !Array.isArray(o);
+  const strings = a => Array.isArray(a) && a.every(x => typeof x === "string");
+  if (!isObject(s) || s.v !== 1) return false;
+  if (!["start", "sack", "task", "vote", "back", "win", "end"].includes(s.screen) || !["joul", "aasta"].includes(s.mode)) return false;
+  if (typeof s.voteKids !== "boolean") return false;
+  if (!Array.isArray(s.players) || !s.players.every(p => isObject(p) && typeof p.id === "string" && typeof p.name === "string" &&
+      ["laps", "suur"].includes(p.type) && Number.isInteger(p.gifts) && p.gifts >= 0 && typeof p.active === "boolean" && typeof p.retry === "boolean")) return false;
+  if (!strings(s.round) || !strings(s.usedTasks) || !isObject(s.titles)) return false;
+  if (!Object.values(s.titles).every(i => Number.isInteger(i) && CONTENT.titles[i])) return false;
+  if (s.screen !== "start" && s.screen !== "end" && activePlayers(s).length < 2) return false;
+  if (["task", "vote", "back", "win"].includes(s.screen)) {
+    if (!isObject(s.turn) || !findPlayer(s, s.turn.playerId) || !TASKS.has(s.turn.taskId)) return false;
+  }
+  return true;
+}
+
+/* Saves made before voting existed lack voteKids and retry: both count as false. */
+function upgrade(s) {
+  if (!s || typeof s !== "object" || Array.isArray(s)) return s;
+  if (s.voteKids === undefined) s.voteKids = false;
+  if (Array.isArray(s.players)) {
+    for (const p of s.players) if (p && typeof p === "object" && p.retry === undefined) p.retry = false;
+  }
+  return s;
+}
+
+function parse(raw) {
+  try {
+    const s = upgrade(JSON.parse(raw));
+    if (!isValid(s)) return freshState();
+    upgrade(s.undo);
+    if (s.undo && !isValid(s.undo)) s.undo = null;
+    return s;
+  } catch (e) {
+    return freshState();
+  }
+}
+
+window.__game = { CONTENT, ERR, freshState, parse, addPlayer, editPlayer, removePlayer, startGame, pool, drawPlayer, drawTask, swapTask, completeTurn, voteYes, voteNo, nextTurn, undoTurn, endEvening, newEvening, activePlayers, summaryPlayers };
+
+if (typeof document !== "undefined") {
+  const app = document.getElementById("app");
+  const live = document.getElementById("live");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const ui = { view: null, editing: null, removing: null, error: "", newType: "suur", draft: "" };
+  let saveFailed = false;
+  let animating = false;
+  let timerId = null;
+  let shownScreen = null;
+  /* Taps are ignored until this time, so a double tap cannot act on what just appeared. */
+  let quietUntil = 0;
+  const quiet = () => { quietUntil = performance.now() + 600; };
+  app.addEventListener("click", event => {
+    if (performance.now() >= quietUntil) return;
+    quiet();
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+
+  /* Returns the saved state, or null when there is no usable save. */
+  function load() {
+    try {
+      const raw = window.localStorage.getItem(KEY);
+      const saved = parse(raw);
+      return JSON.stringify(saved) === JSON.stringify(freshState()) ? null : saved;
+    } catch (e) { saveFailed = true; return null; }
+  }
+  function save() {
+    try { window.localStorage.setItem(KEY, JSON.stringify(state)); saveFailed = false; }
+    catch (e) { saveFailed = true; }
+  }
+  const stored = load();
+  let state = stored || freshState();
+  const hot = window.claude?.hot;
+  try { hot?.snapshot?.(() => state); } catch (e) { /* localStorage is the main store */ }
+
+  /* Restores the state a republished page carried over, unless the player has already done something. */
+  function restore(data) {
+    if (JSON.stringify(state) !== JSON.stringify(freshState())) return;
+    state = parse(JSON.stringify(data));
+    save();
+    render();
+  }
+
+  function commit() { save(); render(); }
+  /* Saves a start-screen setting, redrawing only if the storage warning has to appear or go. */
+  function saveSetting(name) {
+    const warned = saveFailed;
+    save();
+    if (warned !== saveFailed) { render(); focusOn(`input[name="${name}"]:checked`); }
+  }
+  const focusOn = selector => app.querySelector(selector)?.focus();
+  const inRow = (id, what) => `[data-player="${id}"] ${what}`;
+
+  function h(tag, props, ...children) {
+    const el = document.createElement(tag);
+    for (const [key, value] of Object.entries(props || {})) {
+      if (key.startsWith("on")) el.addEventListener(key.slice(2), value);
+      else if (key in el) el[key] = value;
+      else el.setAttribute(key, value);
+    }
+    el.append(...children.filter(c => c !== null && c !== false && c !== undefined));
+    return el;
+  }
+  const button = (label, onclick, cls = "") => h("button", { type: "button", className: "btn " + cls, onclick }, label);
+  const heading = text => h("h1", { tabIndex: -1, "data-heading": "" }, text);
+  const gifts = n => n === 1 ? "1 kink" : n + " kinki";
+  const svg = (markup, cls) => h("div", { className: cls || "scene", innerHTML: markup });
+
+  const STAR = ["....#....", ".##.#.##.", ".###.###.", "..##.##..", "###.#.###", "..##.##..", ".###.###.", ".##.#.##.", "....#...."];
+  function starPath(x, y, cell) {
+    let d = "";
+    STAR.forEach((row, r) => [...row].forEach((c, i) => {
+      if (c === "#") d += `M${x + i * cell} ${y + r * cell}h${cell}v${cell}h-${cell}z`;
+    }));
+    return d;
+  }
+  const stars = (from, count, step, y, cell) => Array.from({ length: count }, (_, i) => starPath(from + i * step, y, cell)).join("");
+
+  /* A drooping spruce twig: curved stems with short needles that lean towards the tip. */
+  function spruceTwig() {
+    const stems = [
+      [[6, 286], [70, 280], [150, 328], 5],
+      [[38, 287], [62, 262], [104, 268], 3],
+      [[52, 292], [54, 322], [92, 336], 3],
+      [[86, 303], [118, 290], [142, 298], 2.5]
+    ];
+    const dark = [], light = [];
+    let wood = "";
+    for (const [a, c, b, width] of stems) {
+      wood += `<path d="M${a}Q${c} ${b}" stroke="#6b4428" stroke-width="${width}"/>`;
+      for (let i = 2; i <= 17; i++) {
+        const t = i / 17, u = 1 - t;
+        const x = u * u * a[0] + 2 * u * t * c[0] + t * t * b[0];
+        const y = u * u * a[1] + 2 * u * t * c[1] + t * t * b[1];
+        const tip = Math.atan2(u * (c[1] - a[1]) + t * (b[1] - c[1]), u * (c[0] - a[0]) + t * (b[0] - c[0]));
+        for (const side of [-1, 1]) {
+          const angle = tip + side * (i === 17 ? .25 : .75), len = 15 - t * 5 + (i % 3);
+          (i % 2 ? light : dark).push(`M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(angle) * len).toFixed(1)} ${(Math.sin(angle) * len).toFixed(1)}`);
+        }
+      }
+    }
+    const cone = `<g transform="rotate(14 34 306)"><ellipse cx="34" cy="308" rx="10" ry="17" fill="#8a5a32" stroke="#4d2f18" stroke-width="1.5"/><path d="M26 299q8 7 16 0M24 307q10 8 20 0M26 315q8 7 16 0" stroke="#4d2f18" stroke-width="2"/></g>`;
+    return `<g fill="none" stroke-linecap="round"><path d="${dark.join("")}" stroke="#163f2d" stroke-width="3"/>${wood}<path d="${light.join("")}" stroke="#4f9a76" stroke-width="2.4"/>${cone}</g>`;
+  }
+
+  function sparkler(x, y) {
+    let rays = "";
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI / 6, len = i % 2 ? 14 : 26;
+      rays += `M${x + Math.cos(a) * 5} ${y + Math.sin(a) * 5}L${x + Math.cos(a) * len} ${y + Math.sin(a) * len}`;
+    }
+    return `<g class="sparkler" fill="none" stroke-linecap="round"><path d="M${x} ${y}L${x - 14} 308" stroke="#c9ced6" stroke-width="3"/><path d="${rays}" stroke="#f5c752" stroke-width="3"/><circle cx="${x}" cy="${y}" r="5" fill="#fff"/></g>`;
+  }
+
+  const BODY = "M112 92C92 122 40 160 38 228C36 290 78 312 160 312C244 312 286 288 282 226C278 160 230 122 208 92Z";
+  const sackArt = () => `<svg viewBox="0 0 320 340" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="light" cx=".32" cy=".38" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></radialGradient>
+      <pattern id="knit" width="9" height="10" patternUnits="userSpaceOnUse"><path d="M1 1l3.5 5L8 1" fill="none" stroke="#000" stroke-opacity=".17" stroke-width="2.2"/></pattern>
+      <clipPath id="sackclip"><path d="${BODY}"/></clipPath>
+    </defs>
+    <ellipse cx="160" cy="312" rx="158" ry="24" fill="#fdf9f1"/>
+    <ellipse cx="172" cy="309" rx="122" ry="13" fill="#8ea2b8" opacity=".5"/>
+    <g class="sackg">
+      <path d="${BODY}" style="fill:var(--sack)"/>
+      <g clip-path="url(#sackclip)">
+        <rect x="20" y="186" width="280" height="68" fill="#fdf9f1"/>
+        <path d="${stars(25, 6, 48, 202, 4)}" style="fill:var(--band)"/>
+        <path d="M20 192H300M20 248H300" style="stroke:var(--band)" stroke-width="4" stroke-dasharray="7 5"/>
+        <rect width="320" height="340" fill="url(#knit)"/>
+        <rect x="38" y="90" width="246" height="224" fill="url(#light)"/>
+      </g>
+      <g fill="none" stroke="#000" stroke-opacity=".22" stroke-width="6" stroke-linecap="round">
+        <path d="M134 98C124 126 100 142 88 172"/><path d="M186 98C196 128 222 140 236 176"/><path d="M162 100C158 122 164 142 156 164"/><path d="M70 286Q100 300 124 296"/>
+      </g>
+      <path d="M112 94C104 66 82 52 96 36C108 24 122 48 134 40C144 22 158 24 166 40C176 52 192 22 208 32C234 42 214 72 208 94Z" style="fill:var(--sack)"/>
+      <path d="M112 94C104 66 82 52 96 36C108 24 122 48 134 40C144 22 158 24 166 40C176 52 192 22 208 32C234 42 214 72 208 94Z" fill="url(#knit)"/>
+      <path d="M128 90L114 48M160 88L154 44M192 90L204 46" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linecap="round"/>
+      <g fill="none" stroke-linecap="round">
+        <path d="M108 92Q160 110 212 92M172 102Q190 134 214 146M166 104Q158 138 138 154" stroke="#a9772a" stroke-width="12"/>
+        <path d="M108 92Q160 110 212 92M172 102Q190 134 214 146M166 104Q158 138 138 154" stroke="#f5c752" stroke-width="8"/>
+        <path d="M108 92Q160 110 212 92M172 102Q190 134 214 146M166 104Q158 138 138 154" stroke="#a9772a" stroke-width="7" stroke-dasharray="2 9"/>
+      </g>
+      <g fill="#f5c752" stroke="#a9772a" stroke-width="2"><circle cx="170" cy="102" r="10"/><circle cx="216" cy="149" r="8"/><circle cx="136" cy="157" r="8"/></g>
+    </g>
+    <path d="M30 316Q70 292 112 310Q160 326 214 308Q262 292 300 314Q250 338 160 336Q70 338 30 316Z" fill="#fdf9f1"/>
+    <path d="M52 322Q110 334 170 326M210 320Q245 326 276 318" fill="none" stroke="#c5d2e0" stroke-width="4" stroke-linecap="round"/>
+    ${spruceTwig()}
+    ${sparkler(284, 214)}${sparkler(42, 160)}
+  </svg>`;
+
+  const presentArt = `<svg viewBox="0 0 120 110" aria-hidden="true"><rect x="16" y="44" width="88" height="62" rx="6" fill="#fdf9f1"/><rect x="10" y="30" width="100" height="22" rx="6" fill="#fff"/><path d="M52 30h16v76H52z" fill="#f5c752"/><path d="M60 30C30 34 22 4 40 6C54 8 60 24 60 30C60 24 66 8 80 6C98 4 90 34 60 30Z" fill="none" stroke="#f5c752" stroke-width="9" stroke-linejoin="round"/><path d="M10 52h100" stroke="#000" stroke-opacity=".15" stroke-width="4"/></svg>`;
+
+  const openArt = () => `<svg viewBox="0 0 320 250" aria-hidden="true" focusable="false">
+    <path d="M160 130L60 20L100 8ZM160 130L140 0L186 0ZM160 130L224 8L268 26Z" fill="#f5c752" opacity=".35"/>
+    <ellipse cx="160" cy="228" rx="150" ry="18" fill="#fdf9f1"/><ellipse cx="170" cy="226" rx="96" ry="9" fill="#8ea2b8" opacity=".5"/>
+    <path d="M78 118H242L230 226H90Z" style="fill:var(--sack)"/><path d="M180 118H242L230 226H180Z" fill="#000" opacity=".2"/>
+    <path d="M82 156H238L234 192H86Z" fill="#fdf9f1"/><path d="${stars(94, 4, 36, 161, 3)}" style="fill:var(--band)"/>
+    <path d="M148 118h24v108h-24z" fill="#f5c752"/>
+    <ellipse cx="160" cy="118" rx="82" ry="14" fill="#3a1410"/><ellipse cx="160" cy="121" rx="62" ry="8" fill="#f5c752" opacity=".7"/>
+    <path d="${starPath(133, 52, 6)}" fill="#fdf9f1"/>
+    <g transform="rotate(-20 70 60)"><rect x="14" y="52" width="112" height="28" rx="6" style="fill:var(--sack)"/><path d="M58 52h22v28H58z" fill="#f5c752"/><path d="M69 52C44 52 38 26 54 28C64 30 69 44 69 52C69 44 74 30 84 28C100 26 94 52 69 52Z" fill="none" stroke="#f5c752" stroke-width="8"/></g>
+  </svg>`;
+
+  /* A knitted mitten making a thumbs-up, drawn in a 140 x 180 box. Flipped, it is the thumbs-down. */
+  const mitten = () => {
+    const shape = "M44 96C40 70 48 52 52 32C55 12 86 14 85 36C85 52 79 66 78 80H106C132 80 137 98 134 124C131 154 119 166 96 166H44Z";
+    return `<path d="${shape}" style="fill:var(--sack)" stroke="#fdf9f1" stroke-width="4" stroke-linejoin="round"/>
+      <path d="${shape}" fill="url(#mknit)"/>
+      <path d="${starPath(64, 101, 5)}" fill="#fdf9f1"/>
+      <path d="M133 106H116M134 126H116M129 146H114" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/>
+      <rect x="12" y="88" width="34" height="86" rx="9" fill="#fdf9f1"/>
+      <path d="M21 94V168M30 94V168M39 94V168" stroke="#c5d2e0" stroke-width="3" stroke-linecap="round"/>
+      <path d="M12 110H46M12 152H46" style="stroke:var(--band)" stroke-width="6" stroke-dasharray="6 4"/>`;
+  };
+  const mittensArt = () => `<svg viewBox="0 0 320 230" aria-hidden="true" focusable="false">
+    <defs><pattern id="mknit" width="9" height="10" patternUnits="userSpaceOnUse"><path d="M1 1l3.5 5L8 1" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="2.2"/></pattern></defs>
+    <ellipse cx="160" cy="212" rx="156" ry="15" fill="#fdf9f1"/><ellipse cx="86" cy="210" rx="56" ry="6" fill="#8ea2b8" opacity=".5"/><ellipse cx="240" cy="210" rx="56" ry="6" fill="#8ea2b8" opacity=".5"/>
+    <g transform="translate(6 30)">${mitten()}</g>
+    <g transform="translate(168 214) scale(1 -1)">${mitten()}</g>
+  </svg>`;
+
+  const stringArt = `<svg class="string" viewBox="0 0 60 54" aria-hidden="true"><path d="M30 52C4 40 8 4 28 4C50 4 54 38 30 52" fill="none" stroke="#f5c752" stroke-width="4" stroke-linecap="round"/></svg>`;
+
+  function addSnow(sky) {
+    for (let i = 0; i < 34; i++) {
+      const size = 3 + (i * 7) % 6;
+      const flake = h("i");
+      flake.style.cssText = `left:${(i * 37) % 97}%;width:${size}px;height:${size}px;opacity:${.35 + (i % 5) * .11};animation-duration:${9 + (i * 5) % 11}s;animation-delay:-${(i * 13) % 19}s`;
+      if (reducedMotion.matches) flake.style.top = (i * 29) % 98 + "%";
+      sky.append(flake);
+    }
+  }
+
+  function addFireworks(sky) {
+    const rays = Array.from({ length: 14 }, (_, i) => {
+      const a = i * Math.PI / 7;
+      return `M${50 + Math.cos(a) * 16} ${50 + Math.sin(a) * 16}L${50 + Math.cos(a) * 46} ${50 + Math.sin(a) * 46}`;
+    }).join("");
+    [[6, 8, 110, 0], [68, 20, 90, 1.3], [12, 62, 80, 2.4]].forEach(([left, top, size, delay]) => {
+      sky.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 100 100" width="${size}" height="${size}" style="left:${left}%;top:${top}%;animation-delay:${delay}s"><path d="${rays}"/></svg>`);
+    });
+  }
+
+  function decorate() {
+    const sky = document.getElementById("sky");
+    addSnow(sky);
+    addFireworks(sky);
+    document.getElementById("frieze").innerHTML = `<svg><defs><pattern id="fr" width="44" height="30" patternUnits="userSpaceOnUse"><path d="${starPath(9, 3, 3)}M37 12h6v6h-6zM0 12h3v6h-3z"/></pattern></defs><rect width="100%" height="30" fill="url(#fr)"/></svg>`;
+  }
+
+  function toggleAnswer(box, btn, showLabel, hideLabel) {
+    box.hidden = !box.hidden;
+    btn.textContent = box.hidden ? showLabel : hideLabel;
+  }
+
+  function stopTimer() {
+    clearInterval(timerId);
+    timerId = null;
+  }
+
+  function startTimer(seconds, clock, btn) {
+    stopTimer();
+    live.textContent = "";
+    const end = Date.now() + seconds * 1000;
+    clock.className = "clock";
+    clock.textContent = seconds;
+    btn.textContent = "Peata";
+    timerId = setInterval(() => {
+      const left = Math.ceil((end - Date.now()) / 1000);
+      if (left > 0) { clock.textContent = left; return; }
+      stopTimer();
+      clock.className = "clock done";
+      clock.textContent = "Aeg sai läbi!";
+      live.textContent = "Aeg sai läbi!";
+      btn.textContent = "Käivita taimer";
+    }, 200);
+  }
+
+  function goTo(view) {
+    Object.assign(ui, { view, editing: null, removing: null, error: "", draft: "" });
+    render();
+  }
+
+  function tapSack(sackButton) {
+    if (animating) return;
+    const player = drawPlayer(state);
+    if (!player) return;
+    save();
+    live.textContent = `Järg on sinu käes, ${player.name}!`;
+    if (reducedMotion.matches) { render(); return; }
+    animating = true;
+    app.querySelectorAll("button").forEach(b => { b.disabled = true; });
+    const scene = sackButton.parentElement;
+    scene.classList.add("wobble");
+    scene.append(h("div", { className: "pop", innerHTML: presentArt }, h("div", { className: "nametag" }, player.name)));
+    setTimeout(() => { animating = false; render(); }, 2200);
+  }
+
+  function choices(legend, name, options, selected, onchange) {
+    return h("fieldset", null, h("legend", legend ? null : { className: "sr" }, legend || "laps / täiskasvanu"),
+      h("div", { className: "choices" }, ...options.map(([value, label]) =>
+        h("label", { className: "choice" },
+          h("input", { type: "radio", name, value, checked: value === selected, onchange: () => onchange(value) }),
+          h("span", null, label)))));
+  }
+  const TYPES = [["laps", "laps"], ["suur", "täiskasvanu"]];
+  const typeLabel = t => t === "laps" ? "laps" : "täiskasvanu";
+
+  function playerForm(player) {
+    const draft = () => player ? ui.editDraft : { name: ui.draft, type: ui.newType };
+    const field = player ? "edit" : "add";
+    const input = h("input", { type: "text", maxLength: 20, autocomplete: "off", "data-field": field, value: draft().name,
+      oninput: () => { if (player) ui.editDraft.name = input.value; else ui.draft = input.value; } });
+    const submit = event => {
+      event.preventDefault();
+      const error = player ? editPlayer(state, player.id, input.value, draft().type) : addPlayer(state, input.value, draft().type);
+      ui.error = error || "";
+      if (!error) { if (player) ui.editing = null; else ui.draft = ""; save(); }
+      render();
+      if (player && !error) focusOn(inRow(player.id, "button"));
+      else focusOn(`[data-field="${field}"]`);
+    };
+    return h("form", { className: "stack", noValidate: true, onsubmit: submit },
+      h("label", { className: "field" }, "Nimi", input),
+      choices(null, field + "-type", TYPES, draft().type, v => { if (player) ui.editDraft.type = v; else ui.newType = v; }),
+      h("button", { type: "submit", className: "btn green" }, player ? "Salvesta" : "Lisa"));
+  }
+
+  /* A name typed but not yet added counts. Returns false (and shows why) if it cannot be added. */
+  function addPending() {
+    if (ui.editing) {
+      ui.error = editPlayer(state, ui.editing, ui.editDraft.name, ui.editDraft.type) || "";
+      if (ui.error) return false;
+      ui.editing = null;
+      save();
+    }
+    ui.error = "";
+    if (!ui.draft.trim()) return true;
+    const error = addPlayer(state, ui.draft, ui.newType);
+    if (error) { ui.error = error; ui.editing = null; return false; }
+    ui.draft = "";
+    save();
+    return true;
+  }
+
+  function playerRow(p) {
+    const li = (props, ...children) => h("li", { ...props, "data-player": p.id }, ...children);
+    if (ui.editing === p.id) return li({}, playerForm(p));
+    if (ui.removing === p.id) {
+      const removeConfirmed = () => {
+        const list = activePlayers(state);
+        const neighbour = list[list.indexOf(p) + 1] || list[list.indexOf(p) - 1];
+        const error = removePlayer(state, p.id);
+        ui.error = error || "";
+        ui.removing = null;
+        commit();
+        if (error) focusOn(inRow(p.id, "button:last-of-type"));
+        else if (neighbour) focusOn(inRow(neighbour.id, "button"));
+        else focusOn("[data-heading]");
+      };
+      return li({ className: "stack" },
+        h("p", { className: "pname" }, `Kas eemaldame mängija ${p.name}?`),
+        h("div", { className: "row" },
+          button("Jah, eemalda", removeConfirmed, "green"),
+          button("Ei", () => { ui.removing = null; render(); focusOn(inRow(p.id, "button:last-of-type")); }, "quiet")));
+    }
+    const edit = () => {
+      Object.assign(ui, { editing: p.id, editDraft: { name: p.name, type: p.type }, removing: null, error: "" });
+      render();
+      focusOn('[data-field="edit"]');
+    };
+    const remove = () => {
+      Object.assign(ui, { removing: p.id, editing: null, error: "" });
+      render();
+      focusOn(inRow(p.id, ".row .quiet"));
+    };
+    return li({ className: "prow" },
+      h("span", { className: "pname" }, p.name, h("small", null, typeLabel(p.type) + (state.screen === "start" ? "" : ", " + gifts(p.gifts)))),
+      button("Muuda", edit, "quiet"),
+      button("Eemalda", remove, "quiet"));
+  }
+
+  function playerEditor() {
+    const list = activePlayers(state);
+    return h("div", { className: "stack" },
+      list.length ? h("ul", { className: "players" }, ...list.map(playerRow)) : null,
+      list.length < 2 ? h("p", null, "Lisa vähemalt kaks mängijat.") : null,
+      h("p", { className: "error", role: "alert" }, ui.error),
+      ui.editing ? null : playerForm(null));
+  }
+
+  function answerSection(task) {
+    const secret = task.kind === "pantomiim";
+    const showLabel = secret ? "Näita ülesannet" : "Näita vastust";
+    const box = h("p", { className: "answer", hidden: true }, task.answer);
+    const btn = button(showLabel, () => toggleAnswer(box, btn, showLabel, secret ? "Peida ülesanne" : "Peida vastus"), "green");
+    const hint = secret ? [h("p", { className: "hint" }, "Vaata salaja, mida mängida!")] : [];
+    return [...hint, box, btn];
+  }
+
+  function timerSection(task) {
+    const clock = h("p", { className: "clock" }, String(task.timer));
+    const btn = button("Käivita taimer", () => {
+      if (timerId === null) { startTimer(task.timer, clock, btn); return; }
+      stopTimer();
+      clock.textContent = task.timer;
+      btn.textContent = "Käivita taimer";
+    }, "green");
+    return [clock, btn];
+  }
+
+  function starBurst() {
+    const burst = h("div", { className: "burst", "aria-hidden": "true" });
+    for (let i = 0; i < 24; i++) {
+      const star = h("i"), angle = i * Math.PI / 12;
+      const far = Math.min(90 + (i % 3) * 40, Math.min(window.innerWidth, 560) / 2 - 36);
+      star.style.setProperty("--dx", Math.round(Math.cos(angle) * far) + "px");
+      star.style.setProperty("--dy", Math.round(Math.sin(angle) * far - 30) + "px");
+      burst.append(star);
+    }
+    return burst;
+  }
+
+  const screens = {
+    start() {
+      return [
+        h("header", null, heading("Kingi lunastus"), h("p", { className: "lead" }, "Enne kinki väike etteaste!")),
+        svg(sackArt(), "scene small"),
+        h("div", { className: "card" }, choices("Millist õhtut peame?", "mode", [["joul", "Jõuluõhtu"], ["aasta", "Vana-aastaõhtu"]], state.mode,
+          v => {
+            state.mode = v;
+            document.documentElement.dataset.mode = v;
+            saveSetting("mode");
+          })),
+        h("div", { className: "card" }, choices("Kas hääletame ka laste esinemise üle?", "vote-kids", [["no", "Ei"], ["yes", "Jah"]], state.voteKids ? "yes" : "no",
+          v => { state.voteKids = v === "yes"; saveSetting("vote-kids"); })),
+        h("div", { className: "card stack" }, h("h2", null, "Kes mängivad?"), playerEditor()),
+        button("Alustame!", () => {
+          if (!addPending()) { render(); focusOn('[data-field]'); return; }
+          ui.error = startGame(state) || "";
+          if (!ui.error) ui.editing = ui.removing = null;
+          commit();
+        }, "big")
+      ];
+    },
+    sack() {
+      const sackButton = h("button", { type: "button", className: "sackbtn", "aria-label": "Puuduta kingikotti!", innerHTML: sackArt(), onclick: () => tapSack(sackButton) });
+      return [
+        h("header", null, heading("Kelle kord on?"), h("p", { className: "lead" }, "Puuduta kingikotti!")),
+        h("div", { className: "scene" }, sackButton),
+        h("ul", { className: "scores" }, ...activePlayers(state).map(p => h("li", null, `${p.name}: ${gifts(p.gifts)}`))),
+        state.undo ? button("Võta viimane kord tagasi", () => { state = undoTurn(state); commit(); focusOn("[data-heading]"); }, "quiet") : null,
+        h("div", { className: "row" },
+          button("Mängijad", () => goTo("players"), "quiet"),
+          button("Lõpeta õhtu", () => goTo("end"), "quiet"))
+      ];
+    },
+    task() {
+      const player = findPlayer(state, state.turn.playerId);
+      const task = TASKS.get(state.turn.taskId);
+      const card = h("div", { className: "card tag stack", innerHTML: stringArt });
+      card.append(
+        h("p", { className: "kind" }, CONTENT.kinds[task.kind]),
+        h("h2", { tabIndex: -1 }, task.title),
+        ...(player.retry ? [h("p", { className: "hint" }, "Teine katse! Seekord on kink kindel.")] : []),
+        h("p", { className: "task" }, task.text));
+      if (player.type === "laps") card.append(h("p", { className: "hint" }, "Kui sa veel ei loe, palu kellelgi ette lugeda."));
+      if (task.answer) card.append(...answerSection(task));
+      if (task.timer) card.append(...timerSection(task));
+      return [
+        heading(`Järg on sinu käes, ${player.name}!`),
+        card,
+        button("Tehtud!", () => {
+          if (!completeTurn(state)) return;
+          if (state.screen === "vote") live.textContent = `Kas ${player.name} teenis kingi välja?`;
+          commit();
+        }, "big"),
+        state.turn.swapped
+          ? h("p", { className: "center" }, "Ülesanne on vahetatud")
+          : button("Vaheta ülesanne", () => {
+              if (!swapTask(state)) return;
+              commit();
+              quiet();
+              focusOn("h2");
+            }, "quiet")
+      ];
+    },
+    vote() {
+      const player = findPlayer(state, state.turn.playerId);
+      const no = () => {
+        if (!voteNo(state)) return;
+        live.textContent = "Kink läks kotti tagasi!";
+        commit();
+      };
+      return [
+        h("header", null, heading("Rahvas otsustab!"), h("p", { className: "lead" }, `Kas ${player.name} teenis kingi välja?`)),
+        svg(mittensArt()),
+        h("p", { className: "center" }, "Näidake pöialt: üles või alla!"),
+        h("div", { className: "votes" },
+          button("Kink käes!", () => { if (voteYes(state)) commit(); }),
+          button("Veel ei veena!", no))
+      ];
+    },
+    back() {
+      const player = findPlayer(state, state.turn.playerId);
+      const scene = svg(sackArt(), "scene small sinking");
+      scene.append(h("div", { className: "sink", innerHTML: presentArt }));
+      return [
+        heading("Kink läks kotti tagasi!"),
+        scene,
+        h("p", { className: "lead" }, `Pole hullu, ${player.name}! Järgmisel korral saad uue ülesande ja siis on kink kindlasti sinu.`),
+        button("Järgmine", () => { if (state.screen === "back") { nextTurn(state); commit(); } }, "big")
+      ];
+    },
+    win() {
+      const player = findPlayer(state, state.turn.playerId);
+      const scene = svg(openArt());
+      scene.append(starBurst());
+      return [
+        heading("Kink on välja teenitud!"),
+        scene,
+        h("p", { className: "wish" }, `Tubli, ${player.name}!`),
+        h("p", { className: "center" }, gifts(player.gifts)),
+        button("Järgmine", () => { if (state.screen === "win") { nextTurn(state); commit(); } }, "big")
+      ];
+    },
+    end() {
+      const list = summaryPlayers(state);
+      const total = list.reduce((sum, p) => sum + p.gifts, 0);
+      const line = total === 0 ? "Täna oli tähtsaim koosolemine." : total === 1 ? "Koos teenisite välja ühe kingi." : `Koos teenisite välja ${total} kinki.`;
+      return [
+        h("header", null, heading("Aitäh, et olite koos!"), h("p", { className: "lead" }, line)),
+        h("div", { className: "card" }, h("ul", { className: "summary" }, ...list.map(p => {
+          const award = CONTENT.titles[state.titles[p.id]];
+          return h("li", null, h("h3", null, p.name),
+            award ? h("p", { className: "title" }, award.title) : null,
+            award ? h("p", null, award.text) : null,
+            h("p", null, gifts(p.gifts)));
+        }))),
+        h("p", { className: "wish" }, state.mode === "aasta" ? "Head uut aastat!" : "Kauneid jõule!"),
+        button("Uus õhtu", () => goTo("new"), "big")
+      ];
+    },
+    newconfirm() {
+      return [
+        heading("Kas alustame uut õhtut?"),
+        h("p", { className: "lead" }, "Tänased kingid ja tiitlid kustuvad. Mängijate nimed jäävad alles."),
+        button("Jah, alustame", () => { state = newEvening(state); ui.view = null; commit(); }, "big"),
+        button("Ei", () => goTo(null), "quiet")
+      ];
+    },
+    players() {
+      return [
+        heading("Mängijad"),
+        h("div", { className: "card" }, playerEditor()),
+        button("Valmis", () => {
+          if (addPending()) goTo(null);
+          else { render(); focusOn('[data-field]'); }
+        }, "big")
+      ];
+    },
+    endconfirm() {
+      const waiting = activePlayers(state).filter(p => p.retry);
+      return [
+        heading("Kas lõpetame õhtu?"),
+        svg(sackArt(), "scene small"),
+        waiting.length ? h("p", { className: "lead" }, `Kink ootab veel kotis: ${waiting.map(p => p.name).join(", ")}.`) : null,
+        button("Jah, lõpetame", () => { endEvening(state); ui.view = null; commit(); }, "big"),
+        button("Mängime edasi", () => goTo(null), "quiet")
+      ];
+    }
+  };
+
+  function render() {
+    if (state.screen !== (ui.view === "new" ? "end" : "sack")) ui.view = null;
+    const name = { players: "players", end: "endconfirm", new: "newconfirm" }[ui.view] || state.screen;
+    const changed = shownScreen !== null && shownScreen !== name;
+    stopTimer();
+    document.documentElement.dataset.mode = state.mode;
+    const warn = saveFailed ? h("p", { id: "warn", role: "alert" }, "Seadme mällu ei saanud salvestada. Mäng töötab, aga ära lehte sulge.") : null;
+    app.replaceChildren(...(warn ? [warn] : []), h("div", { className: "stack" }, ...screens[name]().filter(Boolean)));
+    shownScreen = name;
+    if (changed) {
+      quiet();
+      window.scrollTo(0, 0);
+      const target = app.querySelector("[data-heading]");
+      if (target) target.focus({ preventScroll: true });
+    }
+  }
+
+  decorate();
+  render();
+  if (!stored && hot) {
+    try {
+      if (hot.ready) hot.ready(restore);
+      else restore(hot.data ?? {});
+    } catch (e) { /* start fresh */ }
+  }
+}
+}
+</script>
+</body>
+</html>
