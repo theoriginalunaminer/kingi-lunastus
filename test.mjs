@@ -5,7 +5,7 @@ import vm from "node:vm";
 
 const read = name => readFileSync(new URL(name, import.meta.url), "utf8");
 const html = read("./index.html");
-const script = html.match(/<script>([\s\S]*)<\/script>/)[1];
+const script = html.slice(html.indexOf("<script>") + "<script>".length, html.lastIndexOf("</script>"));
 const context = { window: {} };
 vm.runInNewContext(script, context);
 const G = context.window.__game;
